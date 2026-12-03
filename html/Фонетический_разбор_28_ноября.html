@@ -39,7 +39,7 @@ p{margin:0}
 #snd{background:#27D07A;color:#0B3B22;box-shadow:0 5px 0 #13864B}
 #snd[aria-pressed=false]{background:#9C97C9;box-shadow:0 5px 0 #5E5A8C}
 /* screen 1 */
-.scr{position:absolute;left:24px;right:24px;top:112px;bottom:16px;display:none}
+.scr{position:absolute;left:24px;right:24px;top:112px;bottom:40px;display:none}
 .scr.on{display:block}
 #tilesBox{position:absolute;left:0;right:0;top:0;height:330px;border:3px solid #5B4BFF;border-radius:30px;background:#2416A8AA;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
@@ -69,7 +69,7 @@ p{margin:0}
 #go{height:72px;padding:0 34px;border-radius:24px;background:linear-gradient(#B79CFF,#8B6BFF);color:#fff;font-size:30px;font-weight:900;box-shadow:0 6px 0 #4C2FC0}
 #go:disabled{opacity:.45;cursor:default}
 /* screen 2: notebook */
-#book{position:absolute;left:0;right:0;top:0;height:474px;border-radius:30px;background:var(--paper);overflow:hidden;box-shadow:0 8px 0 #0005}
+#book{position:absolute;left:0;right:0;top:0;height:450px;border-radius:30px;background:var(--paper);overflow:hidden;box-shadow:0 8px 0 #0005}
 #page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;
   background-image:linear-gradient(transparent 61px,var(--line) 61px,var(--line) 63px);background-size:100% 64px;background-position:0 22px;background-attachment:local}
 #page::before{content:"";position:absolute;top:0;bottom:0;left:96px;width:3px;background:var(--margin);opacity:.8}
@@ -108,7 +108,7 @@ p{margin:0}
 .note{font-size:21px;font-weight:700;color:#7E8FC8;font-style:italic}
 #spk{position:absolute;left:24px;top:8px;width:54px;height:54px;border-radius:50%;background:#6B4CFF;color:#fff;font-size:26px;box-shadow:0 4px 0 #3B22A8;z-index:3}
 /* task panel */
-#panel{position:absolute;left:0;right:0;top:486px;bottom:0;background:#2416A8;border:3px solid #5B4BFF;border-radius:28px;padding:12px 18px;display:flex;flex-direction:column;gap:10px}
+#panel{position:absolute;left:0;right:0;top:462px;bottom:0;background:#2416A8;border:3px solid #5B4BFF;border-radius:28px;padding:12px 18px;display:flex;flex-direction:column;gap:10px}
 #task{font-size:26px;font-weight:800;color:#fff;min-height:36px;display:flex;align-items:center}
 #task>span.t{flex:1}
 #task .q{color:var(--title)}
@@ -335,8 +335,8 @@ html,body{background:#fff}
 .crow.small .cbox{min-width:70px;height:88px;font-size:66px}
 .cline{font-family:"Propisi",cursive;font-size:76px;color:var(--ink);-webkit-text-stroke:2px currentColor;line-height:1}
 /* bigger keyboards */
-#s2.snd #book{height:372px}
-#s2.snd #panel{top:384px}
+#s2.snd #book{height:348px}
+#s2.snd #panel{top:360px}
 .sb{height:70px;min-width:58px;padding:0 8px;font-size:56px}
 .sb.ctl{font-size:22px;height:70px}
 .pair{border-radius:18px}
@@ -347,11 +347,13 @@ html,body{background:#fff}
 .sb.ctl{-webkit-text-stroke:0;font-size:22px}
 .key{font-size:50px;font-weight:900}
 /* ===== end ===== */
+#own{position:absolute;right:30px;bottom:5px;height:30px;display:flex;align-items:center;gap:8px;font-family:var(--font);font-size:19px;font-weight:700;color:#5A64A8;text-decoration:none;letter-spacing:.2px;z-index:5}#own svg{flex:none}#own:hover span{text-decoration:underline}
 </style>
 </head>
 <body>
 <div id="stage">
   <div class="stars"></div>
+  <a id="own" href="https://t.me/dlya_nachalnih_klassov" target="_blank" rel="noopener" title="Автор тренажёра — канал «Для начальных классов» в Telegram"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M5.4 11.7l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.7-.6.1-.8z" fill="#fff"/></svg><span>t.me/dlya_nachalnih_klassov</span></a>
   <span class="star" style="left:520px;top:150px">★</span><span class="star" style="left:1470px;top:370px">★</span><span class="star" style="left:180px;top:420px">★</span>
   <div id="head">
     <button id="back" aria-label="Назад">←</button>
@@ -998,15 +1000,6 @@ window.addEventListener("resize",fit);fit();drawTiles();$("cntN").textContent=do
 window.__dbg={get A(){return A;},get st(){return st;},type:function(w,s){word=w;stressIdx=s;drawTiles();},start:startParse,stress:pickStress,syl:pickSyl,enter:enter,place:place,tkey:tkey,undo:undo,gap:toggleGap,checkDiv:checkDiv,divError:function(p){return divError(p);},newWord:function(){$("newW").click();},yes:function(){$("askYes").click();},typeK:typeK,checkSound:checkSound,fly:function(v){var r=READY.filter(function(x){return x[0]===v;})[0];var b=[].slice.call(document.querySelectorAll(".rk")).filter(function(x){return x.getAttribute("aria-label")===v;})[0];fly(b,r[0],r[1]);},cnt:cnt,check:checkCounts};
 })();
 </script>
-<!-- tg-channel-link -->
-<style id="tg-channel-style">
-#tg-channel{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:#229ED9;color:#fff !important;font:600 13px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-decoration:none !important;box-shadow:0 2px 8px rgba(0,0,0,.22);opacity:.93;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-#tg-channel:hover{opacity:1}
-#tg-channel svg{width:18px;height:18px;flex:none}
-@media print{#tg-channel{display:none}}
-</style>
-<a id="tg-channel" href="https://t.me/dlya_nachalnih_klassov" target="_blank" rel="noopener" aria-label="Telegram-канал t.me/dlya_nachalnih_klassov"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#229ED9" d="M5.4 11.6l11.3-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.8z"/></svg>Telegram-канал</a>
-<!-- /tg-channel-link -->
 
 </body>
 </html>
