@@ -256,9 +256,10 @@ function gen(){
     var qlo=Math.max(2,Math.ceil((lo-r)/D)),qhi=Math.floor((hi-r)/D);
     if(qhi<qlo)continue;
     var Q=rnd(qlo,qhi),qs=String(Q);
-    /* иногда в частном ноль: 412 : 4 = 103 */
-    if(qs.length>=2&&Math.random()<0.22){var z=rnd(1,qs.length-1);Q=+(qs.slice(0,z)+"0"+qs.slice(z+1));if(Q<qlo||Q>qhi)continue;}
-    if(r===0&&String(Q).length>=2&&Math.random()<0.15){Q=Math.floor(Q/10)*10;if(Q<qlo)continue;}
+    /* иногда ноль в середине частного: 412 : 4 = 103 */
+    if(qs.length>=3&&Math.random()<0.2){var z=rnd(1,qs.length-2);Q=+(qs.slice(0,z)+"0"+qs.slice(z+1));if(Q<qlo||Q>qhi)continue;}
+    /* иногда нули в конце: 650 : 5 = 130 (не чаще, чтобы не было много «круглых» примеров) */
+    if(r===0&&String(Q).length>=2&&Math.random()<0.08){Q=Math.floor(Q/10)*10;if(Q<qlo)continue;}
     var N=Q*D+r;if(String(N).length!==n)continue;
     var I=analyze(N,D);
     if(dn===1&&I.qLen<2)continue;
@@ -285,10 +286,11 @@ function taskOf(s){
 function goodOf(s){
   var D=S.D;
   if(s.t==="first")return "Верно! Отмечаем первое неполное делимое дугой.";
-  if(s.t==="count")return "Верно! В частном "+s.v+" "+pl(s.v,CF)+": "+andList(places(S.I))+". Ставим точки.";
+  if(s.t==="count")return "Верно! В частном "+s.v+" "+pl(s.v,CF)+": "+andList(places(S.I))+". Ставим "+(s.v===1?"точку":"точки")+".";
   if(s.t==="q"){
     if(s.v===0)return "Верно! "+s.cur+" меньше "+D+" — в частном пишем 0.";
     if(s.v*D===s.cur)return "Верно! "+D+" "+X+" "+s.v+" = "+s.cur+". Пишем "+s.v+" в частном.";
+    if(s.v===9)return "Верно! "+D+" "+X+" 9 = "+9*D+". Пишем 9.";
     return "Верно! "+D+" "+X+" "+s.v+" = "+s.v*D+", а "+D+" "+X+" "+(s.v+1)+" = "+(s.v+1)*D+" — больше "+s.cur+". Пишем "+s.v+".";
   }
   if(s.t==="mul")return "Верно! "+D+" "+X+" "+s.q+" = "+s.v+".";
@@ -314,7 +316,7 @@ function helpOf(s,n){
   if(s.t==="q"){
     if(s.v===0)return n<2?"Сравни "+s.cur+" и "+D+". Если число меньше делителя, в частном пишем 0.":"Подсказка: "+s.cur+" меньше "+D+" — пиши 0.";
     if(n<2)return "Подбирай: "+D+" "+X+" 1, "+D+" "+X+" 2, "+D+" "+X+" 3… Найди самое большое произведение, которое не больше "+s.cur+".";
-    return "Подсказка: "+D+" "+X+" "+s.v+" = "+s.v*D+(s.v*D<s.cur?", а "+D+" "+X+" "+(s.v+1)+" = "+(s.v+1)*D+" — больше "+s.cur:"")+". Пиши "+s.v+".";
+    return "Подсказка: "+D+" "+X+" "+s.v+" = "+s.v*D+(s.v*D<s.cur&&s.v<9?", а "+D+" "+X+" "+(s.v+1)+" = "+(s.v+1)*D+" — больше "+s.cur:"")+". Пиши "+s.v+".";
   }
   if(s.t==="mul"){
     if(n>=2)return "Подсказка: "+D+" "+X+" "+s.q+" = "+s.v+".";
