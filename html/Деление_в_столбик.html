@@ -56,6 +56,8 @@ p{margin:0}
 .fly .hw{color:#D8233F}
 .hl{position:absolute;border-radius:16px;background:#FFE14A66;pointer-events:none;z-index:1;animation:fadein .25s ease-out}
 .hl.soft{background:#FFE14A3A}
+.hl.rem{background:#FFC3D3AA}
+.remnote{position:absolute;display:flex;align-items:flex-end;white-space:nowrap;z-index:2;padding:0 .2em;background:#FFC3D3AA;animation:fadein .35s ease-out}
 .tgt-box{position:absolute;border:5px solid var(--red);border-radius:18px;background:#FFFFFFB0;animation:glow 1.2s infinite;pointer-events:none;z-index:1}
 .ln{position:absolute;border-radius:6px;background:var(--ink);z-index:2}
 .ln.grow{transform-origin:left center;animation:grow .45s ease-out}
@@ -201,7 +203,7 @@ p{margin:0}
       <div><b>Делим, умножаем, вычитаем.</b> Подбираем цифру частного, умножаем её на делитель и пишем под неполным делимым. Вычитаем. <span class="r">Остаток всегда меньше делителя.</span></div>
       <div><b>Сносим</b> следующую цифру делимого и делим дальше. Если число <span class="r">меньше делителя — в частном пишем 0</span>. Промежуточный остаток 0 не записываем.</div>
       <div><b>Нули в конце.</b> Если всё разделили без остатка, а в делимом остались только нули, их <span class="r">не сносим, а сразу пишем в частное</span>. Остаток 0 пишем под последним разделённым разрядом: 650 : 5 = 130.</div>
-      <div><b>Проверка:</b> частное · делитель (+ остаток) = делимое.</div>
+      <div><b>С остатком:</b> <span class="r">355 : 2 = 177 (ост. 1)</span>. <b>Проверка:</b> 177 · 2 + 1 = 355.</div>
       <div><b>Свой пример:</b> набери делимое, нажми «:», набери делитель и нажми «Готово».</div>
     </div>
     <button class="close" id="memoX">Понятно</button>
@@ -449,7 +451,7 @@ function task(t){$("task").textContent=t;fitTxt();}
 function startExample(N,D){
   S.N=N;S.D=D;S.I=analyze(N,D);S.steps=S.I.steps;S.Q=Math.floor(N/D);S.R=N%D;
   S.si=0;S.wrong=0;S.sel=0;S.part=0;S.phase="solve";S.busy=false;
-  layout(S.I.n,Math.max(String(D).length,S.I.qLen),S.I.rows);
+  layout(S.I.n,Math.max(String(D).length,S.I.qLen+(S.R?remCells(S.R):0)),S.I.rows);
   drawExample();$("next").classList.remove("on");say("");prompt();
 }
 function newExample(){var g=gen();startExample(g.N,g.D);}
@@ -566,9 +568,19 @@ function doDown(s){
   var a=f.animate([{transform:"translate(0,0) scale(1)"},{transform:"translate("+Math.round(C*0.18)+"px,"+Math.round(s.row*C*0.45)+"px) scale(1.12)",offset:.45},{transform:"translate(0,"+(s.row*C)+"px) scale(1)"}],{duration:Math.min(900,420+s.row*60),easing:"ease-in-out"});
   a.onfinish=function(){f.remove();land();};
 }
+function remCells(r){return 0.35+0.26*(6+String(r).length);}   /* место под «(ост. r)» в клетках */
+function remNote(){ /* в конце решения: остаток внизу и запись «(ост. …)» после частного — розовым */
+  var I=S.I,rs=String(S.R),L=rs.length,ok=true,c;
+  for(c=0;c<L;c++){var g=grid[I.lastRow+","+(I.n-L+1+c)];if(!g||g.dataset.v!==rs.charAt(c))ok=false;}
+  if(ok)el("hl rem",(I.n-L+1)*C+3,I.lastRow*C+3,L*C-6,C-6);
+  var x=(I.n+1+I.qLen)*C+C*0.18,fs=Math.round(FS()*0.62);
+  var d=el("remnote",x,C,null,C,'<span class="hw new" style="font-size:'+fs+'px">(ост. '+rs+')</span>');
+  d.style.paddingBottom=Math.round(C*0.2)+"px";d.style.borderRadius=Math.round(C*0.18)+"px";
+}
 function finish(){
   S.phase="done";setTarget();keys();
   var I=S.I;
+  if(S.R)remNote();
   task("Ответ: "+fmt(S.N)+" : "+S.D+" = "+fmt(S.Q)+(S.R?" (ост. "+S.R+")":""));
   hl(I.n+1,1,I.n+I.qLen,1,true);
   var praise=["Молодец!","Отлично!","Так держать!","Умница!","Всё верно!"];
