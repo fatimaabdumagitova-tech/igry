@@ -349,11 +349,26 @@ html,body{background:#fff}
 /* ===== end ===== */
 #own{position:absolute;right:30px;bottom:5px;height:30px;display:flex;align-items:center;gap:8px;font-family:var(--font);font-size:19px;font-weight:700;color:#5A64A8;text-decoration:none;letter-spacing:.2px;z-index:5}#own svg{flex:none}#own:hover span{text-decoration:underline}
 </style>
+<style id="brand-style">
+/* авторская эмблема: строка на всю длину внизу экрана */
+.scr{bottom:44px}
+#brand{position:absolute;left:24px;right:24px;bottom:4px;height:36px;background:#fff;border:3px solid #C9D3F5;border-radius:18px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:5;white-space:nowrap}
+#brand p{margin:0}
+#brand .b2{font-family:"Propisi",cursive;font-size:32px;line-height:1;color:#1D3BA8;-webkit-text-stroke:.6px currentColor}
+#brand .b3{display:inline-flex;align-items:center;gap:8px;font-family:"Jost","Segoe UI",Arial,sans-serif;font-size:20px;font-weight:800;color:#1689D0;text-decoration:none;border-radius:10px;padding:0 4px;-webkit-tap-highlight-color:transparent}
+#brand .b3:hover{text-decoration:underline}
+#brand .b3:focus-visible{outline:4px solid #FFE14A;outline-offset:2px}
+#brand .b3 svg{width:22px;height:22px;flex:none}
+#brand .b4{font-family:"Jost","Segoe UI",Arial,sans-serif;font-size:16px;font-weight:700;color:#5A64A8;letter-spacing:.3px}
+/* признаки: пустые окошки, до которых ещё не дошли, — короче, чтобы вся строчка помещалась */
+.slot:not(.act):not(.ok){font-size:17px;padding:0 6px;min-width:0}
+@media print{#brand .b3 svg{display:none}}
+</style>
 </head>
 <body>
 <div id="stage">
   <div class="stars"></div>
-  <a id="own" href="https://t.me/dlya_nachalnih_klassov" target="_blank" rel="noopener" title="Автор тренажёра — канал «Для начальных классов» в Telegram"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M5.4 11.7l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.7-.6.1-.8z" fill="#fff"/></svg><span>t.me/dlya_nachalnih_klassov</span></a>
   <span class="star" style="left:520px;top:150px">★</span><span class="star" style="left:1470px;top:370px">★</span><span class="star" style="left:180px;top:420px">★</span>
   <div id="head">
     <button id="back" aria-label="Назад">←</button>
@@ -420,6 +435,11 @@ html,body{background:#fff}
     <div id="finCard"><div class="rows" id="finRows"></div></div>
     <button class="big g" id="again">Готово →</button><button class="big p" id="redo">Разобрать ещё раз</button>
   </div></div>
+<div id="brand">
+    <p class="b2">авторская разработка учителя</p>
+    <a class="b3" href="https://t.me/dlya_nachalnih_klassov" target="_blank" rel="noopener" title="Открыть Telegram-канал «Для начальных классов»"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path fill="#fff" d="M5.4 11.7l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.6-.6.1-.9z"/></svg>t.me/dlya_nachalnih_klassov</a>
+    <p class="b4">© 2026 · Все права защищены</p>
+  </div>
 <div id="toast">Верно!</div>
 </div>
 
@@ -876,7 +896,7 @@ function readyKb(C){
   READY.forEach(function(r){var b=document.createElement("button");b.className="rk "+r[2];b.innerHTML=r[1];b.setAttribute("aria-label",r[0]);
     b.addEventListener("click",function(){fly(b,r[0],r[1]);});g.appendChild(b);});
   C.appendChild(g);
-  say("Признаки записываются по порядку: согл., зв. непарн., тв. парн. — или гл., ударн.");
+  say("Нажимай признаки по порядку — как в окошках строчки.");
 }
 function fly(btn,full,abbr){
   if(flying||st.phase!=="trait")return;
@@ -902,7 +922,7 @@ function traitKb(C){
     if(ri===2){var bs=document.createElement("button");bs.className="tk w bs";bs.textContent="⌫";bs.setAttribute("aria-label","Стереть");bs.addEventListener("click",function(){tkey("back");});d.appendChild(bs);
       var ok=document.createElement("button");ok.className="tk w ok";ok.textContent="Записать ✓";ok.addEventListener("click",function(){tkey("ok");});d.appendChild(ok);}
     C.appendChild(d);});
-  say("Пиши слово целиком или сокращённо: согл., гл., зв., глух., парн., непарн., тв., мягк., ударн., безуд. — и нажми «Записать».");
+  say("Пиши признак целиком или сокращённо и нажми «Записать».");
 }
 function tkey(c){
   if(st.phase!=="trait")return;
