@@ -245,7 +245,7 @@ function sTap(){tone([520],"sine",0.12);}
 function analyze(N,D){
   var ds=String(N).split("").map(Number),n=ds.length,cur=0,p=-1,k;
   for(k=0;k<n;k++){cur=cur*10+ds[k];if(cur>=D){p=k;break;}}
-  var qLen=n-p,st=[],row=0,e=p,j;
+  var qLen=n-p,st=[],row=0,e=p,j,z0=null;
   st.push({t:"first",v:cur,p:p});
   st.push({t:"count",v:qLen,cur:cur,top:n-1-p});
   for(j=0;j<qLen;j++){
@@ -255,12 +255,14 @@ function analyze(N,D){
       var P=q*D,r=cur-P;
       st.push({t:"mul",j:j,v:P,q:q,cur:cur,mrow:row,row:row+1,e:e});
       var tail=r===0&&j<qLen-1&&ds.slice(e+1).every(function(x){return x===0;});
-      st.push({t:"sub",j:j,v:r,P:P,q:q,cur:cur,mrow:row,row:row+2,e:e,more:j<qLen-1,tail:tail,mid0:r===0&&j<qLen-1&&!tail,place:n-1-e});
+      /* промежуточный остаток 0 не записываем: шага «вычти» нет, квадрат сразу переходит на следующий разряд */
+      if(r===0&&j<qLen-1&&!tail)z0={c:cur,P:P,mrow:row,e:e};
+      else st.push({t:"sub",j:j,v:r,P:P,q:q,cur:cur,mrow:row,row:row+2,e:e,more:j<qLen-1,tail:tail,place:n-1-e});
       row+=2;cur=r;
       /* остаток 0, а в делимом остались только нули: нули не сносим, а сразу пишем в частное */
       if(tail){st.push({t:"zeros",k:qLen-1-j,j0:j+1,e:e,row:row});break;}
     }
-    if(j<qLen-1){e++;var nc=cur*10+ds[e];st.push({t:"down",k:e,dig:ds[e],prev:cur,v:nc,row:row});cur=nc;}
+    if(j<qLen-1){e++;var nc=cur*10+ds[e];st.push({t:"down",k:e,dig:ds[e],prev:cur,v:nc,row:row,z0:z0});z0=null;cur=nc;}
   }
   return {ds:ds,n:n,p:p,qLen:qLen,steps:st,rem:cur,rows:row+1,lastRow:row,lastEnd:n};
 }
@@ -301,7 +303,7 @@ function taskOf(s){
   if(s.t==="q")return "Делим "+s.cur+" на "+D+". Какая "+(s.j===0?"первая":"следующая")+" цифра частного?";
   if(s.t==="mul")return "Умножаем: "+D+" "+X+" "+s.q+". Запиши ответ под числом "+s.cur+".";
   if(s.t==="sub")return "Вычитаем: "+s.cur+" "+M+" "+s.P+". Сколько осталось? Запиши под чертой.";
-  if(s.t==="down")return "Сносим следующую цифру делимого — "+s.dig+". Нажми «↓».";
+  if(s.t==="down")return (s.z0?s.z0.c+" "+M+" "+s.z0.P+" = 0. Ноль не записываем — сразу сносим":"Сносим")+" следующую цифру делимого — "+s.dig+". Нажми «↓».";
   if(s.t==="zeros")return (s.k===1?"В делимом остался только 0. Его не сносим — сразу пишем в частное.":"В делимом остались только нули. Их не сносим — сразу пишем в частное.")+" Нажми 0.";
   return "";
 }
@@ -318,7 +320,6 @@ function goodOf(s){
   if(s.t==="mul")return "Верно! "+D+" "+X+" "+s.q+" = "+s.v+".";
   if(s.t==="sub"){
     if(s.tail)return "Верно! "+s.cur+" "+M+" "+s.P+" = 0. Остаток 0 пишем под "+PL[s.place].ins+".";
-    if(s.mid0)return "Верно! "+s.cur+" "+M+" "+s.P+" = 0. Ноль в остатке не записываем — сносим дальше.";
     return "Верно! "+s.cur+" "+M+" "+s.P+" = "+s.v+". Остаток "+s.v+" меньше "+D+" — хорошо.";
   }
   if(s.t==="down"){
@@ -346,7 +347,7 @@ function helpOf(s,n){
     return "Вспомни таблицу умножения: "+D+" "+X+" "+s.q+" = ?";
   }
   if(s.t==="sub")return n<2?"Вычти: "+s.cur+" "+M+" "+s.P+" = ?":"Подсказка: "+s.cur+" "+M+" "+s.P+" = "+s.v+".";
-  if(s.t==="down")return "Снеси следующую цифру делимого — "+s.dig+": нажми «↓».";
+  if(s.t==="down")return (s.z0?"Остаток 0 не пишем. ":"")+"Снеси следующую цифру делимого — "+s.dig+": нажми «↓».";
   if(s.t==="zeros")return "Всё разделили без остатка, дальше в делимом только нули. Их сразу пишем в частное — нажми 0.";
   return "";
 }
@@ -361,7 +362,7 @@ function wrongText(s,d,n){
   if(s.t==="count")return "Нет. "+helpOf(s,1);
   if(s.t==="mul")return "Посчитай ещё раз: "+D+" "+X+" "+s.q+" = ?";
   if(s.t==="sub")return "Посчитай ещё раз: "+s.cur+" "+M+" "+s.P+" = ?";
-  if(s.t==="down")return "Сносим следующую цифру делимого — ту, что стоит сразу после уже взятых.";
+  if(s.t==="down")return s.z0&&d===0?"Ноль в остатке не записываем — сразу сносим следующую цифру: нажми «↓».":"Сносим следующую цифру делимого — ту, что стоит сразу после уже взятых.";
   if(s.t==="zeros")return "В делимом остался 0, а 0 : "+D+" = 0. В частном пишем 0.";
   return "";
 }
@@ -439,7 +440,8 @@ function setTarget(){
   else if(s.t==="q"){var L=leftOf(s.e+1,s.cur);hl(L,s.row,s.e+1,s.row);hl(n+1,0,n+dL,0,true);tgt(n+1+s.j,1);}
   else if(s.t==="mul"){hl(n+1,0,n+dL,0,true);hl(n+1+s.j,1,n+1+s.j,1,true);tgt(leftOf(s.e+1,s.v)+S.part,s.row);}
   else if(s.t==="sub"){var a=Math.min(leftOf(s.e+1,s.cur),leftOf(s.e+1,s.P));hl(a,s.mrow,s.e+1,s.mrow+1,true);tgt(leftOf(s.e+1,s.v)+S.part,s.row);}
-  else if(s.t==="down"){var c=dv(s.k);c.classList.add("pick","pickme");tgt(s.k+1,s.row);}
+  else if(s.t==="down"){if(s.z0){var z=s.z0;hl(Math.min(leftOf(z.e+1,z.c),leftOf(z.e+1,z.P)),z.mrow,z.e+1,z.mrow+1,true);}
+    var c=dv(s.k);c.classList.add("pick","pickme");tgt(s.k+1,s.row);}
   else if(s.t==="zeros"){var z=s.e+1+S.part;hl(z+1,0,n,0,true);dv(z).classList.add("pick","pickme");tgt(n+1+s.j0+S.part,1);}
 }
 
@@ -499,7 +501,6 @@ function onDigit(d){
       if(S.part<str.length){sTap();say("");setTarget();return;}
       sOk();
       if(s.t==="mul"){drawMinus(s);drawBar(s);}
-      if(s.t==="sub"&&s.mid0){var st1=S.steps,rr=s.row;setTimeout(function(){if(S.steps===st1)clr(c,rr,true);},900);}
       say(goodOf(s));advance(s.t==="mul"?520:420);
     }else{badDigit(c,s.row,d);wrongMsg(s,d);}
     return;
